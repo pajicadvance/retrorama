@@ -1,1 +1,2 @@
-- Initial release.
+- Fixed main menu music not playing.
+- Fixed Fabric version not loading translations when Fabric API is not installed.

@@ -1,6 +1,9 @@
 package me.pajic.retrorama.core;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import me.pajic.retrorama.Retrorama;
 import me.pajic.retrorama.config.RetroramaConfig;
 import me.pajic.retrorama.core.RetroVersion.Track;
@@ -14,6 +17,10 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -59,10 +66,24 @@ public final class RetroramaManager {
 		catalog = updated;
 	}
 
-	public static String titlesJson() {
+	public static @Nullable String langJson(String languageCode) {
+		if (!languageCode.matches("[a-z0-9_]{1,16}")) return null;
 		JsonObject json = new JsonObject();
-		catalog.titles().forEach((name, title) -> json.addProperty(Retrorama.MOD_ID + "." + name.replace('/', '.'), title));
-		return json.toString();
+		try (InputStream stream = RetroramaManager.class.getResourceAsStream("/assets/" + Retrorama.MOD_ID + "/lang/" + languageCode + ".json")) {
+			if (stream != null) {
+				JsonElement bundled = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+				if (bundled.isJsonObject()) bundled.getAsJsonObject().entrySet().forEach(entry -> json.add(entry.getKey(), entry.getValue()));
+			}
+		} catch (IOException | JsonParseException e) {
+			Retrorama.LOGGER.warn("Failed to read language file {}: {}", languageCode, e.toString());
+		}
+		if (languageCode.equals("en_us")) {
+			catalog.titles().forEach((name, title) -> {
+				String key = Retrorama.MOD_ID + "." + name.replace('/', '.');
+				if (!json.has(key)) json.addProperty(key, title);
+			});
+		}
+		return json.isEmpty() ? null : json.toString();
 	}
 
 	public static RetroramaConfig config() {

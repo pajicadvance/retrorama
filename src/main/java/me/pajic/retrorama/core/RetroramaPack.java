@@ -11,6 +11,8 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,7 +39,8 @@ public class RetroramaPack implements PackResources {
 	private static final String SOUNDS_SUFFIX = ".ogg";
 	private static final String PREVIEW_PREFIX = "textures/preview/";
 	private static final String PREVIEW_SUFFIX = ".png";
-	private static final String LANG_PATH = "lang/en_us.json";
+	private static final String LANG_PREFIX = "lang/";
+	private static final String LANG_SUFFIX = ".json";
 	public static final String ID = Retrorama.MOD_ID + "_assets";
 	private static final PackLocationInfo LOCATION = new PackLocationInfo(
 			ID,
@@ -45,6 +48,7 @@ public class RetroramaPack implements PackResources {
 			PackSource.BUILT_IN,
 			Optional.empty()
 	);
+	private static final RetroramaPack INSTANCE = new RetroramaPack();
 
 	public static List<PackResources> insertInto(List<PackResources> packs) {
 		RetroramaManager.init();
@@ -54,7 +58,7 @@ public class RetroramaPack implements PackResources {
 		for (int i = 0; i < result.size(); i++) {
 			if (result.get(i).packId().equals("vanilla")) index = i + 1;
 		}
-		result.add(index, new RetroramaPack());
+		result.add(index, INSTANCE);
 		return result;
 	}
 
@@ -66,9 +70,12 @@ public class RetroramaPack implements PackResources {
 	@Override
 	public @Nullable IoSupplier<InputStream> getResource(@NotNull PackType type, @NotNull Identifier location) {
 		if (type != PackType.CLIENT_RESOURCES) return null;
-		if (location.getNamespace().equals(Retrorama.MOD_ID) && location.getPath().equals(LANG_PATH)) {
-			byte[] titles = RetroramaManager.titlesJson().getBytes(StandardCharsets.UTF_8);
-			return () -> new ByteArrayInputStream(titles);
+		String locationPath = location.getPath();
+		if (location.getNamespace().equals(Retrorama.MOD_ID) && locationPath.startsWith(LANG_PREFIX) && locationPath.endsWith(LANG_SUFFIX)) {
+			String json = RetroramaManager.langJson(locationPath.substring(LANG_PREFIX.length(), locationPath.length() - LANG_SUFFIX.length()));
+			if (json == null) return null;
+			byte[] data = json.getBytes(StandardCharsets.UTF_8);
+			return () -> new ByteArrayInputStream(data);
 		}
 		Path path = resolve(location);
 		return path == null ? null : IoSupplier.create(path);
@@ -97,6 +104,16 @@ public class RetroramaPack implements PackResources {
 			}
 		}
 		return null;
+	}
+
+	public static ResourceProvider wrapSoundProvider(ResourceProvider original) {
+		return location -> {
+			if (location.getNamespace().equals(Retrorama.MOD_ID)) {
+				IoSupplier<InputStream> supplier = INSTANCE.getResource(PackType.CLIENT_RESOURCES, location);
+				if (supplier != null) return Optional.of(new Resource(INSTANCE, supplier));
+			}
+			return original.getResource(location);
+		};
 	}
 
 	@SuppressWarnings("ConstantValue")
