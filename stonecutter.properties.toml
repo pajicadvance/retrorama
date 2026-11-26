@@ -15,12 +15,12 @@ mod.issues_url = "https://github.com/pajicadvance/retrorama/issues"
 mod.discord_url = "https://discord.gg/5RkzS66zWb"
 
 # publishing
-publish.modrinth = ""
-publish.curseforge = ""
+publish.modrinth = "f0thW4rr"
+publish.curseforge = "1833869"
 publish.env.mr = "CLIENT_ONLY" #https://modmuss50.github.io/mod-publish-plugin/platforms/modrinth/#all-options
 publish.env.cf.client = true
 publish.env.cf.server = false
-publish.dry_run = true
+publish.dry_run = false
 
 # loom
 loomx.loom_version = "1.19-SNAPSHOT"
