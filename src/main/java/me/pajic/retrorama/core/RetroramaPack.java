@@ -17,7 +17,9 @@ import org.jetbrains.annotations.Nullable;
 //? if >=26.1
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.ArrayList;
@@ -35,6 +37,7 @@ public class RetroramaPack implements PackResources {
 	private static final String SOUNDS_SUFFIX = ".ogg";
 	private static final String PREVIEW_PREFIX = "textures/preview/";
 	private static final String PREVIEW_SUFFIX = ".png";
+	private static final String LANG_PATH = "lang/en_us.json";
 	public static final String ID = Retrorama.MOD_ID + "_assets";
 	private static final PackLocationInfo LOCATION = new PackLocationInfo(
 			ID,
@@ -63,6 +66,10 @@ public class RetroramaPack implements PackResources {
 	@Override
 	public @Nullable IoSupplier<InputStream> getResource(@NotNull PackType type, @NotNull Identifier location) {
 		if (type != PackType.CLIENT_RESOURCES) return null;
+		if (location.getNamespace().equals(Retrorama.MOD_ID) && location.getPath().equals(LANG_PATH)) {
+			byte[] titles = RetroramaManager.titlesJson().getBytes(StandardCharsets.UTF_8);
+			return () -> new ByteArrayInputStream(titles);
+		}
 		Path path = resolve(location);
 		return path == null ? null : IoSupplier.create(path);
 	}

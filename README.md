@@ -34,8 +34,10 @@ Settings are stored in `config/retrorama.json`. The file stores disabled version
 
 ## Network access and downloads
 
-Retrorama downloads panoramas and music from other versions directly from Mojang's servers. Only images and audio are downloaded, nothing else.
+Retrorama downloads panoramas and music from other versions directly from Mojang's servers, and a list of available versions from its GitHub repository. Only images, audio and the version list are downloaded, nothing else.
 
-Panoramas from 1.14+ and all music are downloaded from `resources.download.minecraft.net`, and only the 1.13 panorama is downloaded from `piston-data.mojang.com`, as it does not exist on the asset server. Every download address is built from SHA-1 hashes and paths bundled with the mod. The mod doesn't download from anywhere else, and it contacts no other hosts.
+The version list ([`versions.json`](src/main/resources/assets/retrorama/versions.json)) contains each version's file hashes, sizes, names and track titles. A copy is bundled with the mod. At most once a day, the mod downloads the latest copy from `raw.githubusercontent.com` and stores it in `.minecraft/retrorama/versions.json`, so new versions can be added without a mod update. A downloaded list is only used if it's valid, and it can only point to Mojang's servers - entries that point anywhere else are ignored. If the download fails, the cached or bundled copy is used.
 
-Every file is checked against the SHA-1 hash and size bundled with the mod. Files are stored in `.minecraft/retrorama/objects`, using the same hash-based layout as the launcher's asset folder. Preview thumbnails are stored in `.minecraft/retrorama/previews`. Each file is downloaded once and reused on later launches. Delete the `retrorama` folder to clear the cache - files will be downloaded again when needed.
+Panoramas from 1.14+ and all music are downloaded from `resources.download.minecraft.net`, and only the 1.13 panorama is downloaded from `piston-data.mojang.com`, as it does not exist on the asset server. Every download address is built from the SHA-1 hashes and paths in the version list.
+
+Every file is checked against the SHA-1 hash and size from the version list. Files are stored in `.minecraft/retrorama/objects`, using the same hash-based layout as the launcher's asset folder. Preview thumbnails are stored in `.minecraft/retrorama/previews`. Each file is downloaded once and reused on later launches. Delete the `retrorama` folder to clear the cache - files will be downloaded again when needed.

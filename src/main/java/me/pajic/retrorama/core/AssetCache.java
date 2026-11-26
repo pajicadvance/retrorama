@@ -14,6 +14,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -125,6 +126,24 @@ public final class AssetCache {
 
 	private static String userAgent() {
 		return "Retrorama/" + MultiLoaderUtil.INSTANCE.getModVersion();
+	}
+
+	public CompletableFuture<String> fetchText(String url, int maxBytes) {
+		return CompletableFuture.supplyAsync(() -> {
+			try {
+				HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+						.timeout(Duration.ofSeconds(20))
+						.header("User-Agent", userAgent())
+						.GET()
+						.build();
+				HttpResponse<byte[]> response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+				if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode() + " for " + url);
+				if (response.body().length > maxBytes) throw new IOException("Response from " + url + " is too large");
+				return new String(response.body(), StandardCharsets.UTF_8);
+			} catch (IOException | InterruptedException e) {
+				throw new CompletionException(e);
+			}
+		}, executor);
 	}
 
 	private byte[] download(String hash) throws IOException, InterruptedException {

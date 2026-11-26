@@ -1,5 +1,6 @@
 package me.pajic.retrorama.core;
 
+import com.google.gson.JsonObject;
 import me.pajic.retrorama.Retrorama;
 import me.pajic.retrorama.config.RetroramaConfig;
 import me.pajic.retrorama.core.RetroVersion.Track;
@@ -33,7 +34,7 @@ public final class RetroramaManager {
 	private static boolean initialized;
 	private static boolean inWorld;
 	private static RetroramaConfig config;
-	private static VersionCatalog catalog;
+	private static volatile VersionCatalog catalog;
 	private static AssetCache cache;
 	private static volatile @Nullable RetroVersion active;
 	private static volatile CompletableFuture<Boolean> activePanorama = CompletableFuture.completedFuture(false);
@@ -42,9 +43,26 @@ public final class RetroramaManager {
 		if (initialized) return;
 		initialized = true;
 		config = RetroramaConfig.load();
-		catalog = VersionCatalog.load();
-		cache = new AssetCache(MultiLoaderUtil.INSTANCE.getGameDir().resolve(Retrorama.MOD_ID).resolve("objects"));
+		Path root = MultiLoaderUtil.INSTANCE.getGameDir().resolve(Retrorama.MOD_ID);
+		VersionCatalog bundled = VersionCatalog.bundled();
+		RemoteCatalog remote = new RemoteCatalog(root.resolve("versions.json"));
+		VersionCatalog cached = remote.loadCached();
+		catalog = cached != null && cached.revision() >= bundled.revision() ? cached : bundled;
+		cache = new AssetCache(root.resolve("objects"));
 		select(pickRandom(null));
+		if (remote.isStale()) remote.refresh(cache, RetroramaManager::onRemoteCatalog);
+	}
+
+	private static void onRemoteCatalog(VersionCatalog updated) {
+		if (updated.revision() <= catalog.revision()) return;
+		Retrorama.LOGGER.info("Updated version catalog to revision {}", updated.revision());
+		catalog = updated;
+	}
+
+	public static String titlesJson() {
+		JsonObject json = new JsonObject();
+		catalog.titles().forEach((name, title) -> json.addProperty(Retrorama.MOD_ID + "." + name.replace('/', '.'), title));
+		return json.toString();
 	}
 
 	public static RetroramaConfig config() {
