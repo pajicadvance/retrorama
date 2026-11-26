@@ -1,0 +1,84 @@
+# general
+mod.id = "retrorama"
+mod.name = "Retrorama"
+mod.group = "me.pajic"
+mod.version = "1.0.0"
+mod.description = "Randomizes the title screen panorama and menu music using those from other versions of the game"
+mod.authors = "pajic"
+mod.contributors = ""
+mod.license = "MIT"
+
+# links
+mod.sources_url = "https://github.com/pajicadvance/retrorama"
+mod.homepage_url = "https://modrinth.com/mod/retrorama"
+mod.issues_url = "https://github.com/pajicadvance/retrorama/issues"
+mod.discord_url = "https://discord.gg/5RkzS66zWb"
+
+# publishing
+publish.modrinth = ""
+publish.curseforge = ""
+publish.env.mr = "CLIENT_ONLY" #https://modmuss50.github.io/mod-publish-plugin/platforms/modrinth/#all-options
+publish.env.cf.client = true
+publish.env.cf.server = false
+publish.dry_run = true
+
+# loom
+loomx.loom_version = "1.19-SNAPSHOT"
+
+# dependencies
+loader.fabric = "0.20.1"
+dev.runtime_optionals = ["modmenu"]
+
+[fabric]
+dep.fabric-api.coords = "net.fabricmc.fabric-api:$id:$version"
+dep.modmenu.coords = "com.terraformersmc:$id:$version"
+
+[neoforge]
+
+
+["1.21.1"]
+mod.mc_releases = ["1.21", "1.21.1", "1.21.2", "1.21.3", "1.21.4", "1.21.5"]
+loader.neo = "21.1.267"
+
+[fabric."1.21.1"]
+mod.mc_compat = ">=1.21 <=1.21.5"
+runtime.fabric-api = "0.116.18+1.21.1"
+optional.modmenu = "11.0.5"
+
+[neoforge."1.21.1"]
+mod.mc_compat = "[1.21, 1.21.5]"
+
+
+["1.21.8"]
+loader.neo = "21.8.57"
+
+[fabric."1.21.8"]
+mod.mc_releases = ["1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]
+mod.mc_compat = ">=1.21.6 <=1.21.11"
+runtime.fabric-api = "0.136.1+1.21.8"
+optional.modmenu = "15.0.2"
+
+[neoforge."1.21.8"]
+mod.mc_releases = ["1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10"]
+mod.mc_compat = "[1.21.6, 1.21.10]"
+
+
+["1.21.11"]
+mod.mc_releases = ["1.21.11"]
+loader.neo = "21.11.48"
+
+[neoforge."1.21.11"]
+mod.mc_compat = "[1.21.11]"
+
+
+["26.1"]
+mod.mc_releases = ["26.1", "26.1.1", "26.1.2", "26.2", "26.3"]
+loader.neo = "26.1.2.129"
+
+[fabric."26.1"]
+mod.mc_compat = ">=26.1"
+runtime.fabric-api = "0.155.3+26.1.2"
+optional.modmenu = "18.0.2"
+
+[neoforge."26.1"]
+mod.mc_compat = "[26.1,)"

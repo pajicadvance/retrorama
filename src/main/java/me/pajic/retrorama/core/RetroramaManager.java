@@ -1,0 +1,249 @@
+package me.pajic.retrorama.core;
+
+import me.pajic.retrorama.Retrorama;
+import me.pajic.retrorama.config.RetroramaConfig;
+import me.pajic.retrorama.core.RetroVersion.Track;
+import me.pajic.retrorama.platform.MultiLoaderUtil;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.valueproviders.ConstantFloat;
+import org.jetbrains.annotations.Nullable;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+
+public final class RetroramaManager {
+
+	private static final String PANORAMA_PATH = "textures/gui/title/background/panorama";
+	private static final long PANORAMA_WAIT_SECONDS = 10;
+	private static final String SHARED_TRACK_PREFIX = "music/menu/";
+	private static final String VANILLA_PACK_ID = "vanilla";
+	private static final Random RANDOM = new Random();
+
+	private static boolean initialized;
+	private static boolean inWorld;
+	private static RetroramaConfig config;
+	private static VersionCatalog catalog;
+	private static AssetCache cache;
+	private static volatile @Nullable RetroVersion active;
+	private static volatile CompletableFuture<Boolean> activePanorama = CompletableFuture.completedFuture(false);
+
+	public static synchronized void init() {
+		if (initialized) return;
+		initialized = true;
+		config = RetroramaConfig.load();
+		catalog = VersionCatalog.load();
+		cache = new AssetCache(MultiLoaderUtil.INSTANCE.getGameDir().resolve(Retrorama.MOD_ID).resolve("objects"));
+		select(pickRandom(null));
+	}
+
+	public static RetroramaConfig config() {
+		return config;
+	}
+
+	public static List<RetroVersion> versions() {
+		return catalog.versions();
+	}
+
+	public static AssetCache cache() {
+		return cache;
+	}
+
+	public static @Nullable RetroVersion active() {
+		return active;
+	}
+
+	public static Identifier panoramaFaceLocation(int face) {
+		return Identifier.withDefaultNamespace(PANORAMA_PATH + "_" + face + ".png");
+	}
+
+	public static Identifier panoramaLocation() {
+		return Identifier.withDefaultNamespace(PANORAMA_PATH);
+	}
+
+	private static @Nullable RetroVersion pickRandom(@Nullable RetroVersion exclude) {
+		List<RetroVersion> enabled = new ArrayList<>();
+		for (RetroVersion version : catalog.versions()) {
+			if (config.isEnabled(version.id())) enabled.add(version);
+		}
+		if (enabled.size() > 1 && exclude != null) enabled.remove(exclude);
+		if (enabled.isEmpty()) return null;
+		return enabled.get(RANDOM.nextInt(enabled.size()));
+	}
+
+	private static void select(@Nullable RetroVersion version) {
+		active = version;
+		Retrorama.debugLog("Selected panorama {}", version == null ? "vanilla" : version.id());
+		if (version == null) {
+			activePanorama = CompletableFuture.completedFuture(false);
+			return;
+		}
+		activePanorama = fetchPanorama(version);
+		if (config.matchingMusic) activePanorama.whenComplete((r, t) -> prefetchTrack(version));
+	}
+
+	public static CompletableFuture<Boolean> fetchPanorama(RetroVersion version) {
+		CompletableFuture<?>[] futures = new CompletableFuture<?>[version.panorama().size()];
+		for (int face = 0; face < futures.length; face++) {
+			futures[face] = cache.fetch(version.panorama().get(face), panoramaFaceLocation(face));
+		}
+		return CompletableFuture.allOf(futures).handle((r, throwable) -> throwable == null);
+	}
+
+	public static CompletableFuture<Path> fetchPreviewFace(RetroVersion version) {
+		return cache.fetch(version.panorama().getFirst(), panoramaFaceLocation(0));
+	}
+
+	public static @Nullable Path panoramaFace(int face, boolean wait) {
+		RetroVersion version = active;
+		if (version == null || face < 0 || face >= version.panorama().size()) return null;
+		if (wait) {
+			try {
+				activePanorama.get(PANORAMA_WAIT_SECONDS, TimeUnit.SECONDS);
+			} catch (Exception e) {
+				Retrorama.LOGGER.warn("Panorama for {} is not ready, using the default one", version.id());
+			}
+		}
+		RetroVersion.Asset asset = version.panorama().get(face);
+		return cache.isCached(asset) ? cache.path(asset.hash()) : null;
+	}
+
+	public static @Nullable Component panoramaOverride() {
+		ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
+		for (int face = 0; face < 6; face++) {
+			Optional<Resource> resource = resourceManager.getResource(panoramaFaceLocation(face));
+			if (resource.isEmpty()) continue;
+			String packId = resource.get().sourcePackId();
+			if (!packId.equals(RetroramaPack.ID) && !packId.equals(VANILLA_PACK_ID)) return resource.get().source().location().title();
+		}
+		return null;
+	}
+
+	public static Path previewsDir() {
+		return MultiLoaderUtil.INSTANCE.getGameDir().resolve(Retrorama.MOD_ID).resolve("previews");
+	}
+
+	public static @Nullable Path previewFile(String name) {
+		if (!name.matches("[0-9a-f]{40}")) return null;
+		Path path = previewsDir().resolve(name + ".png");
+		return Files.isRegularFile(path) ? path : null;
+	}
+
+	public static @Nullable Path trackFile(String name) {
+		RetroVersion version = active;
+		if (version != null) {
+			for (Track track : version.music()) {
+				if (track.name().equals(name) && cache.isCached(track.asset())) return cache.path(track.hash());
+			}
+		}
+		for (RetroVersion other : catalog.versions()) {
+			for (Track track : other.music()) {
+				if (track.name().equals(name) && cache.isCached(track.asset())) return cache.path(track.hash());
+			}
+		}
+		return null;
+	}
+
+	public static @Nullable Sound pickMenuSound() {
+		RetroVersion version = active;
+		if (version == null || !config.matchingMusic) return null;
+		List<Track> available = new ArrayList<>();
+		for (Track track : playableTracks(version)) {
+			if (cache.isCached(track.asset())) available.add(track);
+		}
+		prefetchTrack(version);
+		Track track = pickWeighted(available);
+		if (track == null) return null;
+		Retrorama.debugLog("Playing {} from {}", track.name(), version.id());
+		return new Sound(
+				Retrorama.id(track.name()),
+				ConstantFloat.of(track.volume()),
+				ConstantFloat.of(1.0F),
+				1,
+				Sound.Type.FILE,
+				true,
+				false,
+				16
+		);
+	}
+
+	private static void prefetchTrack(RetroVersion version) {
+		List<Track> missing = new ArrayList<>();
+		for (Track track : playableTracks(version)) {
+			RetroVersion.Asset asset = track.asset();
+			if (cache.isPending(asset)) return;
+			if (!cache.isCached(asset)) missing.add(track);
+		}
+		Track track = pickWeighted(missing);
+		if (track != null) cache.fetch(track.asset(), Identifier.withDefaultNamespace("sounds/" + track.name() + ".ogg"));
+	}
+
+	private static List<Track> playableTracks(RetroVersion version) {
+		if (!config.exclusiveMusicOnly) return version.music();
+		List<Track> exclusive = new ArrayList<>();
+		for (Track track : version.music()) {
+			if (!track.name().startsWith(SHARED_TRACK_PREFIX)) exclusive.add(track);
+		}
+		return exclusive.isEmpty() ? version.music() : exclusive;
+	}
+
+	private static @Nullable Track pickWeighted(List<Track> tracks) {
+		int total = 0;
+		for (Track track : tracks) total += Math.max(track.weight(), 1);
+		if (total == 0) return null;
+		int index = RANDOM.nextInt(total);
+		for (Track track : tracks) {
+			index -= Math.max(track.weight(), 1);
+			if (index < 0) return track;
+		}
+		return null;
+	}
+
+	public static void onClientTick(boolean hasLevel) {
+		if (hasLevel) {
+			inWorld = true;
+		} else if (inWorld) {
+			inWorld = false;
+			if (config.shuffleOnWorldExit) shuffle();
+		}
+	}
+
+	public static void shuffle() {
+		select(pickRandom(active));
+		applyLive(true);
+	}
+
+	public static boolean applyConfig(RetroramaConfig updated) {
+		boolean musicChanged = updated.matchingMusic != config.matchingMusic || updated.exclusiveMusicOnly != config.exclusiveMusicOnly;
+		config = updated;
+		config.save();
+		RetroVersion current = active;
+		boolean needsNew = current == null ? pickRandom(null) != null : !config.isEnabled(current.id());
+		if (needsNew) {
+			select(pickRandom(current));
+			applyLive(true);
+			return true;
+		}
+		if (musicChanged) {
+			if (current != null && config.matchingMusic) prefetchTrack(current);
+			applyLive(false);
+		}
+		return false;
+	}
+
+	private static void applyLive(boolean panorama) {
+		Minecraft minecraft = Minecraft.getInstance();
+		minecraft.getMusicManager().stopPlaying();
+		if (panorama) activePanorama.thenRunAsync(PanoramaReloader::reload, minecraft);
+	}
+}
