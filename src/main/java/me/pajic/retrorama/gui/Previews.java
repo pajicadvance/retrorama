@@ -6,14 +6,18 @@ import me.pajic.retrorama.core.RetroVersion;
 import me.pajic.retrorama.core.RetroramaManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.Set;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public final class Previews {
@@ -25,9 +29,25 @@ public final class Previews {
 	private static final Set<String> LOADING = new HashSet<>();
 	private static final Set<String> FAILED = new HashSet<>();
 	private static int generation;
+	private static @Nullable String currentKey;
+	@Nullable
+	private static byte[] currentBytes;
 
 	private static String key(RetroVersion version) {
-		return version.panorama().getFirst().hash();
+		if (!RetroramaManager.isCurrent(version)) return version.panorama().getFirst().hash();
+		if (currentKey == null) {
+			currentBytes = RetroramaManager.underlyingPanoramaFace();
+			currentKey = currentBytes == null ? "missing" : sha1(currentBytes);
+		}
+		return currentKey;
+	}
+
+	private static String sha1(byte[] data) {
+		try {
+			return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(data));
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	public static Identifier location(RetroVersion version) {
@@ -54,8 +74,11 @@ public final class Previews {
 		Minecraft minecraft = Minecraft.getInstance();
 		int currentGeneration = generation;
 		LOADING.add(key);
-		RetroramaManager.fetchPreviewFace(version)
-				.thenAcceptAsync(face -> createThumbnail(face, RetroramaManager.previewsDir().resolve(key + ".png")))
+		byte[] current = RetroramaManager.isCurrent(version) ? currentBytes : null;
+		CompletableFuture<byte[]> source = current != null
+				? CompletableFuture.completedFuture(current)
+				: RetroramaManager.fetchPreviewFace(version).thenApply(Previews::readFile);
+		source.thenAcceptAsync(data -> createThumbnail(data, RetroramaManager.previewsDir().resolve(key + ".png")))
 				.whenCompleteAsync((r, throwable) -> {
 					if (currentGeneration != generation) return;
 					LOADING.remove(key);
@@ -68,8 +91,16 @@ public final class Previews {
 				}, minecraft);
 	}
 
-	private static void createThumbnail(Path face, Path target) {
-		try (InputStream stream = Files.newInputStream(face); NativeImage image = NativeImage.read(stream)) {
+	private static byte[] readFile(Path path) {
+		try {
+			return Files.readAllBytes(path);
+		} catch (IOException e) {
+			throw new CompletionException(e);
+		}
+	}
+
+	private static void createThumbnail(byte[] data, Path target) {
+		try (NativeImage image = NativeImage.read(data)) {
 			int width = image.getWidth();
 			int height = Math.min(image.getHeight(), width * HEIGHT / WIDTH);
 			int y = (image.getHeight() - height) / 2;
@@ -96,6 +127,8 @@ public final class Previews {
 			minecraft.getTextureManager().release(Retrorama.id("textures/preview/" + key + ".png"));
 		}
 		READY.clear();
+		currentKey = null;
+		currentBytes = null;
 		LOADING.clear();
 		FAILED.clear();
 	}

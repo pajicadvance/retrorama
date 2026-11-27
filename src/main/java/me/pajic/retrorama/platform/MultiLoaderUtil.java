@@ -11,4 +11,5 @@ public interface MultiLoaderUtil {
 	Path getConfigDir();
 	Path getGameDir();
 	String getModVersion();
+	String getMinecraftVersion();
 }

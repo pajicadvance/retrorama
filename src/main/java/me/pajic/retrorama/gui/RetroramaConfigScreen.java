@@ -10,7 +10,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -73,7 +72,6 @@ public class RetroramaConfigScreen extends Screen {
 				.bounds(rowX, actionY, actionWidth, 20).build());
 		Button disableAll = addRenderableWidget(Button.builder(Component.translatable("retrorama.config.disable_all"), b -> setAll(false))
 				.bounds(rowX + actionWidth + 4, actionY, actionWidth, 20).build());
-		enableAll.active = disableAll.active = overridingPack == null;
 		addRenderableWidget(Button.builder(Component.translatable("retrorama.config.shuffle"), b -> {
 			if (!RetroramaManager.applyConfig(edited.copy())) RetroramaManager.shuffle();
 		}).bounds(rowX + (actionWidth + 4) * 2, actionY, actionWidth, 20).build());
@@ -85,13 +83,13 @@ public class RetroramaConfigScreen extends Screen {
 		int areaHeight = Math.max(areaBottom - areaTop, 1);
 		int areaWidth = width - 20;
 		int perPage = layout(versions.size(), areaWidth, areaHeight);
-		pageCount = overridingPack != null ? 1 : Math.max(1, (versions.size() + perPage - 1) / perPage);
-		page = overridingPack != null ? 0 : Math.min(page, pageCount - 1);
+		pageCount = Math.max(1, (versions.size() + perPage - 1) / perPage);
+		page = Math.min(page, pageCount - 1);
 
 		int cardHeight = thumbHeight + LABEL_HEIGHT;
 		int columns = Math.max(1, (areaWidth + GAP) / (cardWidth + GAP));
 		int start = page * perPage;
-		int end = overridingPack != null ? start : Math.min(versions.size(), start + perPage);
+		int end = Math.min(versions.size(), start + perPage);
 		int shown = end - start;
 		int usedColumns = Math.clamp(shown, 1, columns);
 		int usedRows = (shown + columns - 1) / columns;
@@ -202,10 +200,6 @@ public class RetroramaConfigScreen extends Screen {
 		//~ if <26.1 'extractRenderState' -> 'render'
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 		drawCentered(graphics, title, width / 2, 8, COLOR_WHITE);
-		if (overridingPack != null) {
-			drawOverrideNotice(graphics, overridingPack);
-			return;
-		}
 		drawCentered(graphics, Component.translatable("retrorama.config.subtitle"), width / 2, 20, COLOR_GRAY);
 
 		RetroVersion active = RetroramaManager.active();
@@ -218,33 +212,6 @@ public class RetroramaConfigScreen extends Screen {
 			drawCentered(graphics, Component.translatable("retrorama.config.none_enabled"), width / 2, infoY, COLOR_YELLOW);
 		} else if (pageCount > 1) {
 			drawCentered(graphics, Component.translatable("retrorama.config.page", page + 1, pageCount), width / 2, infoY, COLOR_GRAY);
-		}
-	}
-
-	private void drawOverrideNotice(GuiGraphicsExtractor graphics, Component pack) {
-		int wrapWidth = Math.min(width - 40, 320);
-		List<FormattedCharSequence> lines = new ArrayList<>();
-		List<Integer> colors = new ArrayList<>();
-		for (FormattedCharSequence line : font.split(Component.translatable("retrorama.config.overridden.title"), wrapWidth)) {
-			lines.add(line);
-			colors.add(COLOR_YELLOW);
-		}
-		lines.add(FormattedCharSequence.EMPTY);
-		colors.add(COLOR_WHITE);
-		for (FormattedCharSequence line : font.split(Component.translatable("retrorama.config.overridden.pack", pack), wrapWidth)) {
-			lines.add(line);
-			colors.add(COLOR_WHITE);
-		}
-		lines.add(FormattedCharSequence.EMPTY);
-		colors.add(COLOR_WHITE);
-		for (FormattedCharSequence line : font.split(Component.translatable("retrorama.config.overridden.hint"), wrapWidth)) {
-			lines.add(line);
-			colors.add(COLOR_GRAY);
-		}
-		int lineHeight = font.lineHeight + 2;
-		int y = areaTop + Math.max((areaBottom - areaTop - lines.size() * lineHeight) / 2, 0);
-		for (int i = 0; i < lines.size(); i++) {
-			drawCentered(graphics, lines.get(i), width / 2, y + i * lineHeight, colors.get(i));
 		}
 	}
 
@@ -281,6 +248,21 @@ public class RetroramaConfigScreen extends Screen {
 			drawText(graphics, badge, x + 3, y + 2, COLOR_GREEN);
 		}
 
+		if (overridingPack != null && RetroramaManager.isCurrent(version)) {
+			String name = ellipsize(overridingPack.getString(), w - 10);
+			int badgeWidth = font.width(name) + 6;
+			graphics.fill(x + w - badgeWidth, y + thumbHeight - 11, x + w, y + thumbHeight, 0xC0000000);
+			drawText(graphics, Component.literal(name), x + w - badgeWidth + 3, y + thumbHeight - 9, COLOR_YELLOW);
+			if (hovered) {
+				Component tooltip = Component.translatable("retrorama.config.replaced_by", overridingPack);
+				//? if >=1.21.6 {
+				graphics.setTooltipForNextFrame(font, tooltip, mouseX, mouseY);
+				//?} else {
+				/*setTooltipForNextRenderPass(tooltip);
+				*///?}
+			}
+		}
+
 		drawCentered(graphics, version.label(), x + w / 2, y + thumbHeight + 3, enabled ? COLOR_WHITE : COLOR_GRAY);
 	}
 
@@ -289,9 +271,9 @@ public class RetroramaConfigScreen extends Screen {
 		graphics.centeredText(font, text, x, y, color);
 	}
 
-	private void drawCentered(GuiGraphicsExtractor graphics, FormattedCharSequence text, int x, int y, int color) {
-		//~ if <26.1 'centeredText' -> 'drawCenteredString'
-		graphics.centeredText(font, text, x, y, color);
+	private String ellipsize(String text, int maxWidth) {
+		if (font.width(text) <= maxWidth) return text;
+		return font.plainSubstrByWidth(text, Math.max(maxWidth - font.width("…"), 0)) + "…";
 	}
 
 	private void drawText(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {

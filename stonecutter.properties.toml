@@ -2,7 +2,7 @@
 mod.id = "retrorama"
 mod.name = "Retrorama"
 mod.group = "me.pajic"
-mod.version = "1.0.1"
+mod.version = "1.0.2"
 mod.description = "Randomizes the title screen panorama and menu music using those from other versions of the game"
 mod.authors = "pajic"
 mod.contributors = ""

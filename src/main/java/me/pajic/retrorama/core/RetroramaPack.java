@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 
 //? if >=26.1 {
 public class RetroramaPack implements PackResources {
@@ -49,16 +50,13 @@ public class RetroramaPack implements PackResources {
 			Optional.empty()
 	);
 	private static final RetroramaPack INSTANCE = new RetroramaPack();
+	private static final ThreadLocal<Boolean> BYPASS = ThreadLocal.withInitial(() -> false);
 
 	public static List<PackResources> insertInto(List<PackResources> packs) {
 		RetroramaManager.init();
 		List<PackResources> result = new ArrayList<>(packs.size() + 1);
 		result.addAll(packs);
-		int index = Math.min(1, result.size());
-		for (int i = 0; i < result.size(); i++) {
-			if (result.get(i).packId().equals("vanilla")) index = i + 1;
-		}
-		result.add(index, INSTANCE);
+		result.add(INSTANCE);
 		return result;
 	}
 
@@ -88,7 +86,7 @@ public class RetroramaPack implements PackResources {
 	*///?}
 
 	private static @Nullable Path resolve(Identifier location) {
-		if (AssetCache.isDownloaderThread()) return null;
+		if (AssetCache.isDownloaderThread() || BYPASS.get()) return null;
 		String path = location.getPath();
 		if (location.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
 			if (path.length() == PANORAMA_PREFIX.length() + 5 && path.startsWith(PANORAMA_PREFIX) && path.endsWith(".png")) {
@@ -104,6 +102,16 @@ public class RetroramaPack implements PackResources {
 			}
 		}
 		return null;
+	}
+
+	public static <T> T bypass(Supplier<T> action) {
+		boolean previous = BYPASS.get();
+		BYPASS.set(true);
+		try {
+			return action.get();
+		} finally {
+			BYPASS.set(previous);
+		}
 	}
 
 	public static ResourceProvider wrapSoundProvider(ResourceProvider original) {

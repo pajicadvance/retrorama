@@ -44,6 +44,7 @@ public final class RetroramaManager {
 	private static volatile VersionCatalog catalog;
 	private static AssetCache cache;
 	private static volatile @Nullable RetroVersion active;
+	private static volatile @Nullable String currentVersionId;
 	private static volatile CompletableFuture<Boolean> activePanorama = CompletableFuture.completedFuture(false);
 
 	public static synchronized void init() {
@@ -55,6 +56,8 @@ public final class RetroramaManager {
 		RemoteCatalog remote = new RemoteCatalog(root.resolve("versions.json"));
 		VersionCatalog cached = remote.loadCached();
 		catalog = cached != null && cached.revision() >= bundled.revision() ? cached : bundled;
+		currentVersionId = findCurrentVersion(catalog);
+		Retrorama.LOGGER.info("Running Minecraft {}, matching panorama entry: {}", MultiLoaderUtil.INSTANCE.getMinecraftVersion(), currentVersionId == null ? "none" : currentVersionId);
 		cache = new AssetCache(root.resolve("objects"));
 		select(pickRandom(null));
 		if (remote.isStale()) remote.refresh(cache, RetroramaManager::onRemoteCatalog);
@@ -64,6 +67,50 @@ public final class RetroramaManager {
 		if (updated.revision() <= catalog.revision()) return;
 		Retrorama.LOGGER.info("Updated version catalog to revision {}", updated.revision());
 		catalog = updated;
+		currentVersionId = findCurrentVersion(updated);
+	}
+
+	private static @Nullable String findCurrentVersion(VersionCatalog catalog) {
+		String minecraft = MultiLoaderUtil.INSTANCE.getMinecraftVersion();
+		if (minecraft.isEmpty()) return null;
+		for (RetroVersion version : catalog.versions()) {
+			if (compareVersions(version.first(), minecraft) <= 0 && compareVersions(minecraft, version.last()) <= 0) return version.id();
+		}
+		return null;
+	}
+
+	private static int compareVersions(String a, String b) {
+		String[] left = a.split("[.+ -]");
+		String[] right = b.split("[.+ -]");
+		for (int i = 0; i < Math.max(left.length, right.length); i++) {
+			int l = i < left.length ? leadingNumber(left[i]) : 0;
+			int r = i < right.length ? leadingNumber(right[i]) : 0;
+			if (l != r) return Integer.compare(l, r);
+		}
+		return 0;
+	}
+
+	private static int leadingNumber(String part) {
+		int end = 0;
+		while (end < part.length() && end < 9 && Character.isDigit(part.charAt(end))) end++;
+		return end == 0 ? -1 : Integer.parseInt(part.substring(0, end));
+	}
+
+	public static boolean isCurrent(RetroVersion version) {
+		return version.id().equals(currentVersionId);
+	}
+
+	@Nullable
+	public static byte[] underlyingPanoramaFace() {
+		return RetroramaPack.bypass(() -> {
+			Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(panoramaFaceLocation(0));
+			if (resource.isEmpty()) return null;
+			try (InputStream stream = resource.get().open()) {
+				return stream.readAllBytes();
+			} catch (IOException e) {
+				return null;
+			}
+		});
 	}
 
 	public static @Nullable String langJson(String languageCode) {
@@ -132,6 +179,7 @@ public final class RetroramaManager {
 	}
 
 	public static CompletableFuture<Boolean> fetchPanorama(RetroVersion version) {
+		if (isCurrent(version)) return CompletableFuture.completedFuture(true);
 		CompletableFuture<?>[] futures = new CompletableFuture<?>[version.panorama().size()];
 		for (int face = 0; face < futures.length; face++) {
 			futures[face] = cache.fetch(version.panorama().get(face), panoramaFaceLocation(face));
@@ -145,7 +193,7 @@ public final class RetroramaManager {
 
 	public static @Nullable Path panoramaFace(int face, boolean wait) {
 		RetroVersion version = active;
-		if (version == null || face < 0 || face >= version.panorama().size()) return null;
+		if (version == null || isCurrent(version) || face < 0 || face >= version.panorama().size()) return null;
 		if (wait) {
 			try {
 				activePanorama.get(PANORAMA_WAIT_SECONDS, TimeUnit.SECONDS);
@@ -158,14 +206,16 @@ public final class RetroramaManager {
 	}
 
 	public static @Nullable Component panoramaOverride() {
-		ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
-		for (int face = 0; face < 6; face++) {
-			Optional<Resource> resource = resourceManager.getResource(panoramaFaceLocation(face));
-			if (resource.isEmpty()) continue;
-			String packId = resource.get().sourcePackId();
-			if (!packId.equals(RetroramaPack.ID) && !packId.equals(VANILLA_PACK_ID)) return resource.get().source().location().title();
-		}
-		return null;
+		return RetroramaPack.bypass(() -> {
+			ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
+			for (int face = 0; face < 6; face++) {
+				Optional<Resource> resource = resourceManager.getResource(panoramaFaceLocation(face));
+				if (resource.isEmpty()) continue;
+				String packId = resource.get().sourcePackId();
+				if (!packId.equals(RetroramaPack.ID) && !packId.equals(VANILLA_PACK_ID)) return resource.get().source().location().title();
+			}
+			return null;
+		});
 	}
 
 	public static Path previewsDir() {

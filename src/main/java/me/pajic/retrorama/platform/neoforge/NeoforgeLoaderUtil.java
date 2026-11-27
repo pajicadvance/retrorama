@@ -27,5 +27,12 @@ public class NeoforgeLoaderUtil implements MultiLoaderUtil {
 				.map(container -> container.getModInfo().getVersion().toString())
 				.orElse("unknown");
 	}
+
+	@Override
+	public String getMinecraftVersion() {
+		return ModList.get().getModContainerById("minecraft")
+				.map(container -> container.getModInfo().getVersion().toString())
+				.orElse("");
+	}
 }
 *///?}

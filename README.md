@@ -11,7 +11,7 @@ You can choose which versions are included, preview each panorama, and shuffle t
 - Optional exclusive tracks mode: plays only the tracks introduced with each version and skips the C418 menu tracks that most versions share (Mutation, Moog City 2, Beginning 2, Floating Trees). Versions that only have those shared tracks (1.13–1.17) still play them.
 - A config screen with a preview of every panorama. Click a preview to include or exclude that version. Changes and the Shuffle Now button apply immediately.
 - The config screen opens from Mod Menu on Fabric, the Mods list on NeoForge, and a button on the vanilla Options screen. The Options screen button can be turned off.
-- Resource packs take priority, so if a resource pack replaces the panorama, its panorama is shown instead.
+- Resource packs and mods that replace the panorama replace the current game version's panorama only. All other versions still show their own panoramas.
 - Every version of the mod can show every panorama. A 1.21.1 game can show the 26.3 panorama and play 26.3 music, for example.
 
 ## Configuration
@@ -24,7 +24,7 @@ Open the config screen from Mod Menu (Fabric), the Mods list (NeoForge), or the 
 |---|---|---|
 | Version cards | All enabled | Click a card to include or exclude that version from the shuffle. |
 | Matching Music | On | Play the selected version's menu music. When off, the current game's normal menu music plays. |
-| Exclusive Tracks | Off | Skip the shared C418 menu tracks for versions that have tracks of their own. |
+| Only Exclusive Tracks | Off | Skip the shared C418 menu tracks for versions that have tracks of their own. |
 | Shuffle After Playing | On | Pick a new panorama when you leave a world or server. |
 | Options Button | On | Show the Retrorama button on the Options screen. |
 | Enable All / Disable All | | Include or exclude every version. With every version disabled, the game's own panorama and music are used. |

@@ -5,7 +5,7 @@
   "retrorama.config.disable_all": "Disable All",
   "retrorama.config.music": "Matching Music: %s",
   "retrorama.config.music.tooltip": "Play menu music from the same version as the selected panorama",
-  "retrorama.config.exclusive": "Exclusive Tracks: %s",
+  "retrorama.config.exclusive": "Only Exclusive Tracks: %s",
   "retrorama.config.exclusive.tooltip": "Only play tracks introduced with each version, skipping the C418 menu tracks shared by most versions. Versions without exclusive tracks still play their full list.",
   "retrorama.config.shuffle_on_exit": "Shuffle After Playing: %s",
   "retrorama.config.shuffle_on_exit.tooltip": "Pick a new panorama when you leave a world or server and return to the menus",
@@ -20,9 +20,7 @@
   "retrorama.config.downloading": "Downloading...",
   "retrorama.config.unavailable": "Preview unavailable",
   "retrorama.config.none_enabled": "No versions enabled: the vanilla panorama and music will be used",
-  "retrorama.config.overridden.title": "A resource pack is replacing the title screen panorama",
-  "retrorama.config.overridden.pack": "Replaced by: %s",
-  "retrorama.config.overridden.hint": "Disable this resource pack, or remove its panorama, to use Retrorama's panoramas. Matching music and the other options still work.",
+  "retrorama.config.replaced_by": "Panorama replaced by: %s",
   "retrorama.config.version_range": "%s - %s",
   "retrorama.config.card.narration": "%s, %s"
 }

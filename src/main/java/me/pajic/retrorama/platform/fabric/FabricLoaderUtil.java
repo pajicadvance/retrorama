@@ -26,5 +26,12 @@ public class FabricLoaderUtil implements MultiLoaderUtil {
 				.map(container -> container.getMetadata().getVersion().getFriendlyString())
 				.orElse("unknown");
 	}
+
+	@Override
+	public String getMinecraftVersion() {
+		return FabricLoader.getInstance().getModContainer("minecraft")
+				.map(container -> container.getMetadata().getVersion().getFriendlyString())
+				.orElse("");
+	}
 }
 //?}
