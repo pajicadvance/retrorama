@@ -1,1 +1,1 @@
-- If a mod or resource pack replaces the panorama, Retrorama now uses that panorama only for the current Minecraft version and shows where that panorama comes from in the config screen, instead of falling back to that panorama only.
+- Reloading resources no longer breaks the mod.

@@ -54,6 +54,7 @@ public class RetroramaPack implements PackResources {
 
 	public static List<PackResources> insertInto(List<PackResources> packs) {
 		RetroramaManager.init();
+		if (packs.contains(INSTANCE)) return packs;
 		List<PackResources> result = new ArrayList<>(packs.size() + 1);
 		result.addAll(packs);
 		result.add(INSTANCE);
