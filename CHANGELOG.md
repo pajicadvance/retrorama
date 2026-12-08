@@ -1,1 +1,1 @@
-- Reloading resources no longer breaks the mod.
+- Added Fabric 26.4 version.

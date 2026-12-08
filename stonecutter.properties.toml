@@ -10,7 +10,7 @@ mod.license = "MIT"
 
 # links
 mod.sources_url = "https://github.com/pajicadvance/retrorama"
-mod.homepage_url = "https://modrinth.com/mod/retrorama"
+mod.homepage_url = "https://pajic.xyz/projects/"
 mod.issues_url = "https://github.com/pajicadvance/retrorama/issues"
 mod.discord_url = "https://discord.gg/5RkzS66zWb"
 
@@ -76,9 +76,18 @@ mod.mc_releases = ["26.1", "26.1.1", "26.1.2", "26.2", "26.3"]
 loader.neo = "26.1.2.129"
 
 [fabric."26.1"]
-mod.mc_compat = ">=26.1"
+mod.mc_compat = ">=26.1 <26.4-"
 runtime.fabric-api = "0.155.3+26.1.2"
 optional.modmenu = "18.0.2"
 
 [neoforge."26.1"]
 mod.mc_compat = "[26.1,)"
+
+
+["26.4"]
+mod.mc_releases = ["26.4"]
+
+[fabric."26.4"]
+mod.mc_compat = "~26.4-"
+runtime.fabric-api = "0.169.0+26.4"
+optional.modmenu = "22.0.0-beta.1"

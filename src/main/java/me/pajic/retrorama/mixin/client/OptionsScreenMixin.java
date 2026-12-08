@@ -55,7 +55,10 @@ public abstract class OptionsScreenMixin extends Screen {
 		int y = done != null ? done.getY() : height - 27;
 		int buttonHeight = done != null ? done.getHeight() : 20;
 		int buttonWidth = Math.min(90, doneX - 8);
-		retrorama$button.visible = RetroramaManager.config().optionsButton && buttonWidth >= 40;
+		//? if >=26.4-alpha {
+		retrorama$button.setVisible(RetroramaManager.config().optionsButton && buttonWidth >= 40);
+		//?} else
+		//retrorama$button.visible = RetroramaManager.config().optionsButton && buttonWidth >= 40;
 		retrorama$button.setRectangle(Math.max(buttonWidth, 0), buttonHeight, 4, y);
 	}
 

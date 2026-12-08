@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "titles": {
     "music/game/a_familiar_room": "Aaron Cherof - A Familiar Room",
     "music/game/below_and_above": "Amos Roddy - Below and Above",
@@ -1519,6 +1519,102 @@
         {
           "hash": "61331fc97f54d2f7500cdbb14d16bc1244539272",
           "size": 359529
+        }
+      ],
+      "music": [
+        {
+          "name": "music/game/ebb",
+          "hash": "5e1288786fa59686f2c000ed90c2e3b89d125460",
+          "size": 4113422,
+          "volume": 0.4,
+          "weight": 2
+        },
+        {
+          "name": "music/game/home",
+          "hash": "c00e50dc3ac0d08faf529dff0e6e620a81221f47",
+          "size": 4718595,
+          "volume": 0.4,
+          "weight": 2
+        },
+        {
+          "name": "music/game/memories",
+          "hash": "8a91604916a4b53e0a3a913917f5fec0539c6a2e",
+          "size": 3396348,
+          "volume": 0.4,
+          "weight": 2
+        },
+        {
+          "name": "music/game/nightly",
+          "hash": "aebe56d3016657dfeacfadb953424079c7e3d32c",
+          "size": 4267032,
+          "volume": 0.4,
+          "weight": 2
+        },
+        {
+          "name": "music/game/shores",
+          "hash": "974c6083c8de0de74185e966d664bf0a5841bc22",
+          "size": 4414349,
+          "volume": 0.4,
+          "weight": 2
+        },
+        {
+          "name": "music/menu/beginning_2",
+          "hash": "fe440be99066e6efcdb809c00d706bc62a500184",
+          "size": 2176741,
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "music/menu/floating_trees",
+          "hash": "3cf507fd0a0288688962bd265839e4a706f5d24b",
+          "size": 2316450,
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "music/menu/moog_city_2",
+          "hash": "215583bfda553bb04b5b15ef27d643abfe5fa2f1",
+          "size": 2050243,
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "music/menu/mutation",
+          "hash": "f5d6381c34a8154bfd3fdbb67fa87d9fca6794f0",
+          "size": 2062591,
+          "volume": 1.0,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "26.4",
+      "first": "26.4",
+      "last": "26.4",
+      "panorama": [
+        {
+          "hash": "af098c9164299dc6889b46ce3d47fc7d2a4f0376",
+          "size": 689080
+        },
+        {
+          "hash": "479543f53a23f5efc73f0e5791fc21611a90095b",
+          "size": 591576
+        },
+        {
+          "hash": "2ceac80080ecf1d427162c5fed85bb79b8999dab",
+          "size": 524235
+        },
+        {
+          "hash": "505366dab24a347b51dd10c163fa565a3a073b36",
+          "size": 459384
+        },
+        {
+          "hash": "a0c9a0b74422e02384715e97c88701e705d036ea",
+          "size": 707474
+        },
+        {
+          "hash": "40d78c8f14c21753e167a12185474d31937e4457",
+          "size": 445223
         }
       ],
       "music": [

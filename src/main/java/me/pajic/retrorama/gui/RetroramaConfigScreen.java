@@ -117,7 +117,11 @@ public class RetroramaConfigScreen extends Screen {
 				.bounds(width / 2 + 44, arrowY, 20, 20).build());
 		previous.active = page > 0;
 		next.active = page < pageCount - 1;
-		previous.visible = next.visible = pageCount > 1;
+		//? if >=26.4-alpha {
+		previous.setVisible(pageCount > 1);
+		next.setVisible(pageCount > 1);
+		//?} else
+		//previous.visible = next.visible = pageCount > 1;
 	}
 
 	private int layout(int count, int areaWidth, int areaHeight) {
@@ -195,10 +199,17 @@ public class RetroramaConfigScreen extends Screen {
 	}
 
 	@Override
-	//~ if <26.1 'extractRenderState' -> 'render'
+	//? if >=26.4-alpha {
+	public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+	//?} else {
+	/*//~ if <26.1 'extractRenderState' -> 'render'
 	public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		//~ if <26.1 'extractRenderState' -> 'render'
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	*///?}
 		drawCentered(graphics, title, width / 2, 8, COLOR_WHITE);
 		drawCentered(graphics, Component.translatable("retrorama.config.subtitle"), width / 2, 20, COLOR_GRAY);
 
