@@ -14,7 +14,7 @@ public class MinecraftMixin {
 			method = "tick",
 			at = @At("TAIL")
 	)
-	private void trackWorldExit(CallbackInfo ci) {
-		RetroramaManager.onClientTick(((Minecraft) (Object) this).level != null);
+	private void tickRetrorama(CallbackInfo ci) {
+		RetroramaManager.onClientTick((Minecraft) (Object) this);
 	}
 }

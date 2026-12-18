@@ -101,6 +101,9 @@ public class RetroramaPack implements PackResources {
 			if (path.startsWith(PREVIEW_PREFIX) && path.endsWith(PREVIEW_SUFFIX)) {
 				return RetroramaManager.previewFile(path.substring(PREVIEW_PREFIX.length(), path.length() - PREVIEW_SUFFIX.length()));
 			}
+			if (path.startsWith(ClassicAssets.TEXTURE_PREFIX) && path.endsWith(PREVIEW_SUFFIX)) {
+				return RetroramaManager.classicFile(path.substring(ClassicAssets.TEXTURE_PREFIX.length(), path.length() - PREVIEW_SUFFIX.length()));
+			}
 		}
 		return null;
 	}

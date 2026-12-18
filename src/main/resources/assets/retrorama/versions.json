@@ -1,11 +1,14 @@
 {
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "titles": {
     "music/game/a_familiar_room": "Aaron Cherof - A Familiar Room",
     "music/game/below_and_above": "Amos Roddy - Below and Above",
     "music/game/broken_clocks": "Amos Roddy - Broken Clocks",
     "music/game/bromeliad": "Aaron Cherof - Bromeliad",
+    "music/game/calm1": "C418 - Minecraft",
+    "music/game/calm2": "C418 - Clark",
+    "music/game/calm3": "C418 - Sweden",
     "music/game/crescent_dunes": "Aaron Cherof - Crescent Dunes",
     "music/game/deeper": "Lena Raine - Deeper",
     "music/game/ebb": "fingerspit - Ebb",
@@ -1590,7 +1593,7 @@
     {
       "id": "26.4",
       "first": "26.4",
-      "last": "26.4",
+      "last": "26.4.1",
       "panorama": [
         {
           "hash": "af098c9164299dc6889b46ce3d47fc7d2a4f0376",
@@ -1678,6 +1681,150 @@
           "name": "music/menu/mutation",
           "hash": "f5d6381c34a8154bfd3fdbb67fa87d9fca6794f0",
           "size": 2062591,
+          "volume": 1.0,
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "legacy": [
+    {
+      "id": "b1.8",
+      "name": "Beta 1.8 - 1.12.2",
+      "first": "b1.8",
+      "last": "1.12.2",
+      "logo": {
+        "hash": "24ea6bae32d206ced7d70659ed3829814a1d457b",
+        "size": 5923,
+        "source": {
+          "url": "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
+          "entry": "assets/minecraft/textures/gui/title/minecraft.png"
+        }
+      },
+      "panorama": [
+        {
+          "hash": "e5b6945bb5cf25e208f2243b53d641c7e10d18b2",
+          "size": 61447,
+          "source": {
+            "url": "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
+            "entry": "assets/minecraft/textures/gui/title/background/panorama_0.png"
+          }
+        },
+        {
+          "hash": "1b69a41c68f09780503ef54bf5193740eca77228",
+          "size": 64804,
+          "source": {
+            "url": "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
+            "entry": "assets/minecraft/textures/gui/title/background/panorama_1.png"
+          }
+        },
+        {
+          "hash": "721f5449467551f990f0e349c462153ee66a05cf",
+          "size": 49292,
+          "source": {
+            "url": "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
+            "entry": "assets/minecraft/textures/gui/title/background/panorama_2.png"
+          }
+        },
+        {
+          "hash": "f9c029d634fc628652aae8c1910b8a61713ad2ef",
+          "size": 70157,
+          "source": {
+            "url": "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
+            "entry": "assets/minecraft/textures/gui/title/background/panorama_3.png"
+          }
+        },
+        {
+          "hash": "21bbeca76cdfc6fd0abb055023c87088780d7a85",
+          "size": 2514,
+          "source": {
+            "url": "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
+            "entry": "assets/minecraft/textures/gui/title/background/panorama_4.png"
+          }
+        },
+        {
+          "hash": "943a640e8d0aca4f3f2636f1adcb64808dacab5c",
+          "size": 52263,
+          "source": {
+            "url": "https://piston-data.mojang.com/v1/objects/0f275bc1547d01fa5f56ba34bdc87d981ee12daf/client.jar",
+            "entry": "assets/minecraft/textures/gui/title/background/panorama_5.png"
+          }
+        }
+      ],
+      "music": [
+        {
+          "name": "music/menu/menu1",
+          "hash": "c157c56846f0e50620f808fecd9d069423dd6c41",
+          "size": 1744657,
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "music/menu/menu2",
+          "hash": "783ddccf4681a0c50d3e651f4e6ac27a0f4ea76f",
+          "size": 1809290,
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "music/menu/menu3",
+          "hash": "87722a59c8d488370f3d430cd4c97a3161081785",
+          "size": 1724614,
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "music/menu/menu4",
+          "hash": "15f38314274e759c44f50ac641d11bde12474a25",
+          "size": 2017245,
+          "volume": 1.0,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "alpha",
+      "name": "Alpha - Beta 1.3",
+      "first": "a1.0.4",
+      "last": "b1.3_01",
+      "panorama": [],
+      "classic": {
+        "background": {
+          "hash": "4e3e60eb19bf02c9e7f059abcc8c8d376ebeafcc",
+          "size": 1011,
+          "source": {
+            "url": "https://launcher.mojang.com/v1/objects/add3809d2c075e985d4b583632dac3d9c3872945/client.jar",
+            "entry": "gui/background.png"
+          }
+        },
+        "terrain": {
+          "hash": "808c777594ce1f8d6c2debfd0db56692939f7f79",
+          "size": 59827,
+          "source": {
+            "url": "https://launcher.mojang.com/v1/objects/add3809d2c075e985d4b583632dac3d9c3872945/client.jar",
+            "entry": "terrain.png"
+          }
+        }
+      },
+      "music": [
+        {
+          "name": "music/game/calm1",
+          "hash": "50a59a4f56e4046701b758ddbb1c1587efa4cadf",
+          "size": 2530812,
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "music/game/calm2",
+          "hash": "74da65c99aa578486efa7b69983d3533e14c0d6e",
+          "size": 1976731,
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "music/game/calm3",
+          "hash": "14ae57a6bce3d4254daa8be2b098c2d99743cc3f",
+          "size": 2232651,
           "volume": 1.0,
           "weight": 1
         }

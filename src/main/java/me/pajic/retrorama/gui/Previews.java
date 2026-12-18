@@ -2,13 +2,16 @@ package me.pajic.retrorama.gui;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import me.pajic.retrorama.Retrorama;
+import me.pajic.retrorama.core.ClassicAssets;
 import me.pajic.retrorama.core.RetroVersion;
 import me.pajic.retrorama.core.RetroramaManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -34,6 +37,8 @@ public final class Previews {
 	private static byte[] currentBytes;
 
 	private static String key(RetroVersion version) {
+		RetroVersion.Classic classic = version.classic();
+		if (classic != null) return sha1(("classic:" + classic.background().hash() + ":" + classic.terrain().hash()).getBytes(StandardCharsets.UTF_8));
 		if (!RetroramaManager.isCurrent(version)) return version.panorama().getFirst().hash();
 		if (currentKey == null) {
 			currentBytes = RetroramaManager.underlyingPanoramaFace();
@@ -74,21 +79,34 @@ public final class Previews {
 		Minecraft minecraft = Minecraft.getInstance();
 		int currentGeneration = generation;
 		LOADING.add(key);
-		byte[] current = RetroramaManager.isCurrent(version) ? currentBytes : null;
-		CompletableFuture<byte[]> source = current != null
-				? CompletableFuture.completedFuture(current)
-				: RetroramaManager.fetchPreviewFace(version).thenApply(Previews::readFile);
-		source.thenAcceptAsync(data -> createThumbnail(data, RetroramaManager.previewsDir().resolve(key + ".png")))
-				.whenCompleteAsync((r, throwable) -> {
-					if (currentGeneration != generation) return;
-					LOADING.remove(key);
-					if (throwable != null) {
-						Retrorama.LOGGER.warn("Failed to create preview for {}: {}", version.id(), throwable.toString());
-						FAILED.add(key);
-					} else {
-						READY.add(key);
-					}
-				}, minecraft);
+		Path target = RetroramaManager.previewsDir().resolve(key + ".png");
+		CompletableFuture<Void> created;
+		if (version.isClassic()) {
+			created = RetroramaManager.fetchClassic(version).thenAcceptAsync(ready -> {
+				if (!ready) throw new CompletionException(new IOException("Classic assets are unavailable"));
+				try {
+					ClassicAssets.thumbnail(RetroramaManager.classicBackground(version), RetroramaManager.classicStones(version), target);
+				} catch (IOException e) {
+					throw new CompletionException(e);
+				}
+			});
+		} else {
+			byte[] current = RetroramaManager.isCurrent(version) ? currentBytes : null;
+			CompletableFuture<byte[]> source = current != null
+					? CompletableFuture.completedFuture(current)
+					: RetroramaManager.fetchPreviewFace(version).thenApply(Previews::readFile);
+			created = source.thenAcceptAsync(data -> createThumbnail(data, target));
+		}
+		created.whenCompleteAsync((r, throwable) -> {
+			if (currentGeneration != generation) return;
+			LOADING.remove(key);
+			if (throwable != null) {
+				Retrorama.LOGGER.warn("Failed to create preview for {}: {}", version.id(), throwable.toString());
+				FAILED.add(key);
+			} else {
+				READY.add(key);
+			}
+		}, minecraft);
 	}
 
 	private static byte[] readFile(Path path) {
@@ -100,7 +118,7 @@ public final class Previews {
 	}
 
 	private static void createThumbnail(byte[] data, Path target) {
-		try (NativeImage image = NativeImage.read(data)) {
+		try (NativeImage image = NativeImage.read(new ByteArrayInputStream(data))) {
 			int width = image.getWidth();
 			int height = Math.min(image.getHeight(), width * HEIGHT / WIDTH);
 			int y = (image.getHeight() - height) / 2;

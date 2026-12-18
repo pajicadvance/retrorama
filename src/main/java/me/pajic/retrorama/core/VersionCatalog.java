@@ -31,14 +31,17 @@ public final class VersionCatalog {
 	private static final long MAX_SIZE = 64L * 1024 * 1024;
 	private static final int MAX_TITLE_LENGTH = 100;
 	private static final int PANORAMA_FACES = 6;
+	private static final int MAX_NAME_LENGTH = 48;
 
 	private final int revision;
 	private final List<RetroVersion> versions;
+	private final List<RetroVersion> legacy;
 	private final Map<String, String> titles;
 
-	private VersionCatalog(int revision, List<RetroVersion> versions, Map<String, String> titles) {
+	private VersionCatalog(int revision, List<RetroVersion> versions, List<RetroVersion> legacy, Map<String, String> titles) {
 		this.revision = revision;
 		this.versions = List.copyOf(versions);
+		this.legacy = List.copyOf(legacy);
 		this.titles = Map.copyOf(titles);
 	}
 
@@ -50,7 +53,7 @@ public final class VersionCatalog {
 		} catch (IOException e) {
 			Retrorama.LOGGER.error("Failed to load the bundled version catalog", e);
 		}
-		return new VersionCatalog(0, List.of(), Map.of());
+		return new VersionCatalog(0, List.of(), List.of(), Map.of());
 	}
 
 	public static @Nullable VersionCatalog parse(String json, String origin) {
@@ -65,15 +68,9 @@ public final class VersionCatalog {
 			Retrorama.LOGGER.warn("Ignoring {} version catalog: unsupported schema {}", origin, data == null ? "none" : data.schema());
 			return null;
 		}
-		List<RetroVersion> versions = new ArrayList<>();
 		Set<String> ids = new HashSet<>();
-		for (RetroVersion version : data.versions()) {
-			if (isValid(version) && ids.add(version.id())) {
-				versions.add(version);
-			} else {
-				Retrorama.LOGGER.warn("Skipping invalid entry {} in {} version catalog", version == null ? "null" : version.id(), origin);
-			}
-		}
+		List<RetroVersion> versions = validEntries(data.versions(), ids, false, origin);
+		List<RetroVersion> legacy = data.legacy() == null ? List.of() : validEntries(data.legacy(), ids, true, origin);
 		if (versions.isEmpty()) {
 			Retrorama.LOGGER.warn("Ignoring {} version catalog: no valid entries", origin);
 			return null;
@@ -86,16 +83,37 @@ public final class VersionCatalog {
 				}
 			});
 		}
-		return new VersionCatalog(data.revision(), versions, titles);
+		return new VersionCatalog(data.revision(), versions, legacy, titles);
 	}
 
-	private static boolean isValid(@Nullable RetroVersion version) {
+	private static List<RetroVersion> validEntries(List<RetroVersion> entries, Set<String> ids, boolean legacy, String origin) {
+		List<RetroVersion> valid = new ArrayList<>();
+		for (RetroVersion version : entries) {
+			if (isValid(version, legacy) && ids.add(version.id())) {
+				valid.add(version.withOptIn(legacy));
+			} else {
+				Retrorama.LOGGER.warn("Skipping invalid entry {} in {} version catalog", version == null ? "null" : version.id(), origin);
+			}
+		}
+		return valid;
+	}
+
+	private static boolean isValid(@Nullable RetroVersion version, boolean legacy) {
 		if (version == null || version.id() == null || version.first() == null || version.last() == null) return false;
 		if (!VERSION_ID.matcher(version.id()).matches() || !VERSION_ID.matcher(version.first()).matches() || !VERSION_ID.matcher(version.last()).matches()) return false;
-		if (version.panorama() == null || version.panorama().size() != PANORAMA_FACES) return false;
+		if (version.id().startsWith(RetroVersion.CUSTOM_PREFIX)) return false;
+		if (version.name() != null && (version.name().isBlank() || version.name().length() > MAX_NAME_LENGTH)) return false;
+		if (version.panorama() == null) return false;
+		RetroVersion.Classic classic = version.classic();
+		if (classic != null) {
+			if (!legacy || !version.panorama().isEmpty() || !isValid(classic.background()) || !isValid(classic.terrain())) return false;
+		} else if (version.panorama().size() != PANORAMA_FACES) {
+			return false;
+		}
 		for (RetroVersion.Asset asset : version.panorama()) {
 			if (!isValid(asset)) return false;
 		}
+		if (version.logo() != null && (!legacy || classic != null || !isValid(version.logo()))) return false;
 		if (version.music() == null) return false;
 		for (RetroVersion.Track track : version.music()) {
 			if (track == null || track.name() == null || !TRACK_NAME.matcher(track.name()).matches()) return false;
@@ -133,16 +151,19 @@ public final class VersionCatalog {
 		return versions;
 	}
 
+	public List<RetroVersion> legacy() {
+		return legacy;
+	}
+
 	public Map<String, String> titles() {
 		return titles;
 	}
 
-	public @Nullable RetroVersion byId(String id) {
-		for (RetroVersion version : versions) {
-			if (version.id().equals(id)) return version;
-		}
-		return null;
-	}
-
-	private record Data(int schema, int revision, @Nullable Map<String, String> titles, @Nullable List<RetroVersion> versions) {}
+	private record Data(
+			int schema,
+			int revision,
+			@Nullable Map<String, String> titles,
+			@Nullable List<RetroVersion> versions,
+			@Nullable List<RetroVersion> legacy
+	) {}
 }

@@ -1,5 +1,6 @@
 package me.pajic.retrorama.mixin.client;
 
+import me.pajic.retrorama.core.RetroramaManager;
 import me.pajic.retrorama.core.RetroramaPack;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -23,6 +24,8 @@ public class ReloadableResourceManagerMixin {
 			argsOnly = true
 	)
 	private List<PackResources> addRetroramaPack(List<PackResources> resourcePacks) {
-		return type == PackType.CLIENT_RESOURCES ? RetroramaPack.insertInto(resourcePacks) : resourcePacks;
+		if (type != PackType.CLIENT_RESOURCES) return resourcePacks;
+		RetroramaManager.onResourceReload();
+		return RetroramaPack.insertInto(resourcePacks);
 	}
 }

@@ -1,1 +1,11 @@
-- Added Fabric 26.4 version.
+- Reworked the config screen layout.
+- Added two legacy title screens, off by default: 
+  - Blurred Beta 1.8 - 1.12.2 panorama, with the old Minecraft logo
+  - Alpha - Beta 1.3 dirt title screen, with the original animated falling blocks logo and alpha music
+- Added player-made panoramas: 
+  - Press the Take Panorama key (F6 by default) in a world to create a panorama. 
+  - The config screen has a new Player-Made tab where they can be toggled, renamed, or deleted.
+  - The music that plays for each player-made panorama can be configured in a submenu.
+- Added automatic shuffling after reloading resources and on a timer (1-60 minutes).
+- Replaced the Shuffle After Playing button with a Shuffle When... popup that holds all automatic shuffle options.
+- Fixed previews failing to load on Minecraft 1.21 - 1.21.5.
